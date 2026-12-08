@@ -1,0 +1,14 @@
+# Secrets
+.env
+*.key
+*.pem
+credentials.json
+
+# Fichiers gen√eres
+*.log
+exports/
+rapports/*.csv
+
+# Fichiers systeme
+.DS_Store
+Thumbs.db
