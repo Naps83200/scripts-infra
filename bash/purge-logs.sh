@@ -13,5 +13,5 @@ JOURS="${2:-30}"
 echo "Fichiers de plus de $JOURS jours dans $CHEMIN :"
 find "$CHEMIN" -type f -name "*.log" -mtime +"$JOURS"
 
-# La suppression est volontairement commente tant que le script n'est pas valideé
+# La suppression est volontairement commente tant que le script n'est pas valide
 # find "$CHEMIN" -type f -name "*.log" -mtime +"$JOURS" -delete
