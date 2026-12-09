@@ -6,28 +6,58 @@ Collection de scripts d'administration systeme, versionnes avec Git.
 
 | Script | Langage | Role |
 |--------|---------|------|
-| `bash/purge-logs.sh` | Bash | Liste les fichiers `.log` de plus de N jours |
+| `bash/purge-logs.sh` | Bash | Supprime les fichiers `.log` de plus de N jours dans un dossier |
+| `bash/generer-faux-logs.sh` | Bash | Cree un jeu de faux logs de test dans `/tmp/faux-logs` |
 | `powershell/info-systeme.ps1` | PowerShell | Affiche nom, OS, version et RAM de la machine |
 
-## Utilisation
+## bash/purge-logs.sh
 
-Script Bash, sur Linux :
+Supprime les fichiers `*.log` de plus de N jours dans un dossier donne.
+Idempotent : relancable autant de fois que necessaire, sans effet de bord.
+
+### Usage
 
 ```bash
-./bash/purge-logs.sh /var/log 30
+./bash/purge-logs.sh <dossier> [jours]
+./bash/purge-logs.sh /tmp/faux-logs 30
 ```
 
-Script PowerShell, sur Windows :
+| Parametre | Obligatoire | Defaut | Description |
+|---|---|---|---|
+| `<dossier>` | oui | - | dossier a purger |
+| `[jours]` | non | `30` | age minimum des fichiers supprimes |
 
-```powershell
-.\powershell\info-systeme.ps1
+### Codes retour
+
+| Code | Signification |
+|---|---|
+| 0 | purge effectuee (ou rien a faire) |
+| 1 | usage incorrect |
+| 2 | dossier introuvable |
+| 3 | droits insuffisants |
+
+Le code 3 ne se teste pas en root, qui peut ecrire partout : utiliser un
+utilisateur sans privileges.
+
+### Journalisation et planification
+
+Le script journalise chaque execution dans `/tmp/purge-logs.log`.
+La planification en cron et la preuve d'execution sont decrites dans
+`docs/cron.md`.
+
+### Tests
+
+Generer le jeu de test, puis lancer la purge :
+
+```bash
+./bash/generer-faux-logs.sh
+./bash/purge-logs.sh /tmp/faux-logs 30
 ```
 
-## Prerequis
-
-- Bash : lecture sur le dossier cible, teste sur Debian 13
-- PowerShell 5.1 ou superieur, teste sur Windows 11
+Le script passe `shellcheck` sans aucun avertissement.
 
 ## Avertissement
 
-Testez toujours les scripts sur une machine de test avant de les utiliser en production. La suppression est volontairement desactivee dans `purge-logs.sh`.
+A tester exclusivement sur un dossier jetable comme `/tmp/faux-logs`, jamais
+sur `/var/log`. Le dossier cible est toujours passe en argument : le script n'a
+volontairement aucune valeur par defaut.
